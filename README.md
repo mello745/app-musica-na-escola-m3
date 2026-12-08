@@ -6,7 +6,7 @@ App Android para o projeto de extensão **Música nas Escolas**. No projeto, aca
 - O **acadêmico** vê a agenda, faz a chamada e registra a aula pelo celular.
 - O **coordenador** cadastra escolas, turmas, alunos e instrumentos, acompanha as aulas e gera o relatório do projeto sem retrabalho.
 
-Trabalho da disciplina de Dispositivos Móveis, Univali. Esta é a versão em **Flutter**. A primeira versão, em Kotlin com telas em XML, e a documentação do projeto (escopo, planejamento e casos de teste) estão em [trabalho-dispositivos-moveis-m3](https://github.com/mello745/trabalho-dispositivos-moveis-m3).
+Trabalho da disciplina de Dispositivos Móveis, Univali. Esta é a versão em **Flutter**. A primeira versão, em Kotlin com telas em XML, e a documentação do projeto (escopo e planejamento) estão em [trabalho-dispositivos-moveis-m3](https://github.com/mello745/trabalho-dispositivos-moveis-m3).
 
 ## Equipe
 
@@ -90,9 +90,9 @@ android/          projeto Android gerado pelo Flutter (MainActivity com o canal 
 flutter test
 ```
 
-São 35 testes: as regras RN2 a RN8, os cadastros, o relatório, os instrumentos, o painel, os dados de exemplo e duas telas (entrada do acadêmico e do coordenador).
+São 37 testes: as regras RN2 a RN8, os cadastros, o relatório, os instrumentos, o painel, os dados de exemplo e as telas (entrada do acadêmico e do coordenador, girar a tela e o layout de tablet).
 
-Os casos de teste manuais estão em `docs/03-casos-de-teste.md`, no repositório da versão Kotlin.
+Os casos de teste (positivos, negativos e de borda), o teste de responsividade e o registro de defeitos desta versão estão em [docs/03-casos-de-teste.md](docs/03-casos-de-teste.md).
 
 ## Limitações conhecidas
 

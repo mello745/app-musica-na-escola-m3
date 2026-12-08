@@ -140,6 +140,11 @@ class _AulaTelaState extends State<AulaTela> {
   late final _observacoes = TextEditingController(text: _vm.registro?.observacoes);
   late final _motivo = TextEditingController(text: _vm.registro?.motivo);
   late final _bloqueio = _vm.bloqueio(widget.usuario, hoje());
+  // Foco no campo com erro: rola a tela até ele (o diário fica depois da chamada) e abre o teclado.
+  final _focoConteudo = FocusNode();
+  final _focoMotivo = FocusNode();
+  // Margem extra embaixo ao rolar até o campo, para a mensagem de erro não ficar atrás do teclado.
+  static const _margemDoErro = EdgeInsets.fromLTRB(20, 20, 20, 120);
   String? _erroConteudo;
   String? _erroMotivo;
 
@@ -150,6 +155,8 @@ class _AulaTelaState extends State<AulaTela> {
     _conteudo.dispose();
     _observacoes.dispose();
     _motivo.dispose();
+    _focoConteudo.dispose();
+    _focoMotivo.dispose();
     super.dispose();
   }
 
@@ -165,8 +172,10 @@ class _AulaTelaState extends State<AulaTela> {
         Navigator.of(context).pop();
       case Erro(campo: Campo.geral, :final mensagem):
         avisar(context, mensagem, longo: true);
-      case Erro():
-        break; // o erro aparece embaixo do campo
+      case Erro(campo: Campo.conteudo):
+        _focoConteudo.requestFocus();
+      case Erro(campo: Campo.motivo):
+        _focoMotivo.requestFocus();
     }
   }
 
@@ -203,6 +212,8 @@ class _AulaTelaState extends State<AulaTela> {
         const SizedBox(height: Medidas.l),
         TextField(
           controller: _conteudo,
+          focusNode: _focoConteudo,
+          scrollPadding: _margemDoErro,
           enabled: _editavel,
           minLines: 2,
           maxLines: null,
@@ -221,6 +232,8 @@ class _AulaTelaState extends State<AulaTela> {
         const SizedBox(height: Medidas.l),
         TextField(
           controller: _motivo,
+          focusNode: _focoMotivo,
+          scrollPadding: _margemDoErro,
           enabled: _editavel,
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(labelText: 'Motivo (feriado, escola fechada…)', errorText: _erroMotivo),
@@ -236,7 +249,7 @@ class _AulaTelaState extends State<AulaTela> {
           style: const TextStyle(fontSize: Medidas.legenda, color: Cores.primaria, fontWeight: FontWeight.bold)),
     ]);
     final avisosChamada = <Widget>[
-      if (_vm.registro == null) // a dica só vale para a chamada nova
+      if (_vm.registro == null && _vm.alunos.isNotEmpty) // a dica só vale para a chamada nova, com alunos
         const Text('Todos começam presentes. Desmarque quem faltou.', style: TextStyle(fontSize: Medidas.legenda, color: Cores.textoSecundario)),
       if (_vm.alunos.isEmpty)
         const Padding(
@@ -300,9 +313,11 @@ class _AulaTelaState extends State<AulaTela> {
       body: SafeArea(
         child: LarguraMaxima(
           largura: Medidas.larguraMaxFormulario,
-          child: ListView(
+          // Column, e não ListView: o ListView só monta o que está perto da tela, e o campo do
+          // diário, depois da chamada, precisa existir para receber o foco quando dá erro.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(Medidas.m),
-            children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               ...cabecalho,
               if (_vm.realizada) ...[
                 const SizedBox(height: Medidas.l),
@@ -311,7 +326,7 @@ class _AulaTelaState extends State<AulaTela> {
                 for (final aluno in _vm.alunos) linhaAluno(aluno),
               ],
               ...diario,
-            ],
+            ]),
           ),
         ),
       ),

@@ -73,7 +73,7 @@ class _ListaCadastroTelaState extends State<ListaCadastroTela> {
         Cartao(titulo: titulo, subtitulo: subtitulo, inativo: !ativo, aoTocar: () => _abrir(id));
     return switch (widget.tipo) {
       TipoCadastro.escolas => [
-          for (final e in _vm.escolas()) cartao(e.id, e.nome, '${e.rede.rotulo} · ${e.endereco}', e.ativa),
+          for (final e in _vm.escolas()) cartao(e.id, e.nome, [e.rede.rotulo, if (e.endereco.isNotEmpty) e.endereco].join(' · '), e.ativa),
         ],
       TipoCadastro.academicos => [
           for (final u in _vm.academicos()) cartao(u.id, u.nome, '${u.email} · ${u.periodo ?? 0}º período', u.ativo),

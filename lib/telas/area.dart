@@ -31,6 +31,9 @@ class AreaTela extends StatefulWidget {
 
 class _AreaTelaState extends State<AreaTela> {
   var _aba = 0;
+  // Chave global por aba: ao girar a tela, a aba muda de lugar (barra de baixo ↔ barra lateral) sem ser
+  // recriada, então não perde o filtro escolhido nem o aviso para recarregar quando uma tela por cima fecha.
+  final _chaves = List.generate(3, (_) => GlobalKey());
 
   List<_Aba> get _abas => widget.usuario.perfil == Perfil.academico
       ? [
@@ -48,8 +51,8 @@ class _AreaTelaState extends State<AreaTela> {
   Widget build(BuildContext context) {
     final abas = _abas;
     final larga = telaLarga(context);
-    // A chave faz a aba recarregar ao ser escolhida de novo, para mostrar o que mudou em outra tela.
-    final corpo = KeyedSubtree(key: ValueKey(_aba), child: abas[_aba].tela(widget.usuario));
+    // Uma chave por aba: a aba recarrega ao ser escolhida de novo, para mostrar o que mudou em outra tela.
+    final corpo = KeyedSubtree(key: _chaves[_aba], child: abas[_aba].tela(widget.usuario));
 
     return Scaffold(
       appBar: AppBar(
@@ -69,7 +72,7 @@ class _AreaTelaState extends State<AreaTela> {
         ],
       ),
       body: larga
-          ? Row(children: [
+          ? Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [ // sem stretch, aba curta ficava no meio da altura
               NavigationRail(
                 selectedIndex: _aba,
                 onDestinationSelected: (i) => setState(() => _aba = i),

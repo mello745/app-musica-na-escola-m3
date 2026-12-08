@@ -207,5 +207,7 @@ class Escolha extends StatelessWidget {
         decoration: InputDecoration(labelText: rotulo, errorText: erro),
         items: [for (final (id, texto) in opcoes) DropdownMenuItem(value: id, child: Text(texto, overflow: TextOverflow.ellipsis))],
         onChanged: ativo ? (v) => aoEscolher(v!) : null,
+        // Tira o foco do campo de texto antes de abrir a lista; senão o teclado volta ao escolher e cobre o Salvar.
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       );
 }
